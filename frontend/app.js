@@ -4,7 +4,7 @@ const STATES = {
   HALF_OPEN: 'HALF_OPEN'
 };
 
-var API_BASE = window.API_BASE || 'http://localhost:3000';
+var API_BASE = window.API_BASE || 'https://importadora-vehiculos.onrender.com';
 
 function generateUUID() {
   return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {

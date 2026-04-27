@@ -1,7 +1,7 @@
 import { CorsOptions } from 'cors';
 
 export const corsOptions: CorsOptions = {
-  origin: process.env.CORS_ORIGIN || '*',
+  origin: process.env.CORS_ORIGIN || 'https://miguelfajardodev98.github.io',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-ID'],
   exposedHeaders: ['X-Correlation-ID'],
@@ -11,7 +11,7 @@ export const corsOptions: CorsOptions = {
 
 export const appConfig = {
   port: parseInt(process.env.PORT || '3000', 10),
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  corsOrigin: process.env.CORS_ORIGIN || 'https://miguelfajardodev98.github.io',
   nodeEnv: process.env.NODE_ENV || 'development',
   circuitBreaker: {
     failureThreshold: parseInt(process.env.CB_FAILURE_THRESHOLD || '3', 10),
