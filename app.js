@@ -339,10 +339,12 @@ const app = {
       logger.info('Conectando con servidor de inventario...');
       const data = await this.fetchConCb('/inventario');
       this.renderCatalog(data.data);
-      document.getElementById('stat-total').textContent = data.total;
-      logger.info(`Catálogo cargado: ${data.total} vehículos disponibles`, currentCorrelationId);
+      const total = data.data ? data.data.length : 0;
+      document.getElementById('stat-total').textContent = total;
+      logger.info(`Catálogo cargado: ${total} vehículos disponibles`, currentCorrelationId);
     } catch (error) {
       logger.error(`Error de conexión: ${error.message}`, currentCorrelationId);
+      document.getElementById('stat-total').textContent = '0';
     }
   },
 
@@ -475,26 +477,21 @@ const app = {
     const mobileBtn = document.getElementById('mobile-sidebar-btn');
     const overlay = document.getElementById('sidebar-overlay');
     
-    if (isMobile) {
-      // Ocultar sidebar por defecto en mobile
+    if (isMobile && mobileBtn && sidebar) {
       sidebar.classList.add('collapsed');
-      if (mobileBtn) mobileBtn.style.display = 'flex';
-      
-      // Agregar botón para mostrar sidebar
-      if (mobileBtn) {
-        mobileBtn.addEventListener('click', () => {
-          sidebar.classList.remove('collapsed');
-          if (overlay) overlay.classList.add('show');
-        });
-      }
-      
-      // Agregar overlay para cerrar
+      mobileBtn.style.display = 'flex';
+      mobileBtn.onclick = function() {
+        sidebar.classList.remove('collapsed');
+        if (overlay) overlay.classList.add('show');
+      };
       if (overlay) {
-        overlay.addEventListener('click', () => {
+        overlay.onclick = function() {
           sidebar.classList.add('collapsed');
           overlay.classList.remove('show');
-        });
+        };
       }
+    } else if (mobileBtn) {
+      mobileBtn.style.display = 'none';
     }
   }
 };
