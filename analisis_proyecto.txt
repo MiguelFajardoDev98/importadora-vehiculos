@@ -1,0 +1,102 @@
+================================================================================
+ANÁLISIS DEL PROYECTO IMPORTADORA DE VEHÍCULOS
+================================================================================
+
+=== 1. ARQUITECTURA DEL CÓDIGO ===
+
+Estructura de servicios:
+- El backend es UN ÚNICO SERVIDOR EXPRESS con todas las rutas en un solo archivo (server.ts)
+- NO hay microservicios separados ni arquitectura SOA real
+- Los "servicios" son rutas del mismo servidor:
+  * /inventario - Catálogo de vehículos
+  * /aduanas - Estado de servicios (con simulación de fallos)
+  * /pedido - Crear pedido
+  * /pedidos - Lista de pedidos
+
+Frameworks y librerías:
+- Express.js (^4.18.2)
+- CORS (^2.8.5)
+- TypeScript + ts-node
+- NO hay librería Circuit Breaker externa - ESTÁ IMPLEMENTADO MANUALMENTE en el FRONTEND
+  como clase personalizada en JavaScript (app.js líneas 17-166)
+
+=== 2. ESTADO DE LA IMPLEMENTACIÓN ===
+
+Simulación de fallos en Servicio de Aduanas (server.ts:77-105):
+  const randomError = Math.random() < 0.3;       // 30% probabilidad de error
+  const randomLatency = Math.random() * 3000;      // Latencia 0-3000ms
+
+Contrato de datos JSON:
+
+Frontend envía (solicitarInfo):
+  GET /aduanas
+  Headers: { "X-Correlation-ID": "uuid-generado" }
+
+Backend responde (éxito):
+  {
+    "success": true,
+    "data": ["Aduana Central - En proceso de..."],
+    "timestamp": "2026-04-26T...",
+    "correlationId": "uuid"
+  }
+
+Backend responde (fallo - 30% probabilidad):
+  {
+    "success": false,
+    "error": "Error en servicio de aduanas",
+    "message": "El servicio de aduanas no está disponible temporalmente",
+    "correlationId": "uuid"
+  }
+
+=== 3. RESILIENCIA Y FALLBACK ===
+
+Comportamiento cuando el circuito está OPEN:
+- Lanza error: "Circuit OPEN. Retry in X.Xs" (app.js línea 73)
+- Muestra NOTIFICACIÓN DE FALLBACK (línea 253-264)
+- Muestra modal con datos fallback: ['Estado: Verificación en proceso']
+- NO retorna error 500 al usuario - la UI no se ve afectada
+
+Correlation IDs:
+- SÍ funciona el sistema de Correlation IDs
+- Backend: genera UUIDs en middleware (server.ts:18-25) y los propaga en headers
+- Frontend: genera UUIDs y los envía en X-Correlation-ID
+- Se muestran en los logs del panel
+
+=== 4. DESPLIEGUE ===
+
+Estructura actual:
+- /backend → Servidor Node.js/Express (requiere servidor siempre vivo)
+- /frontend → Archivos estáticos (HTML/CSS/JS)
+
+IMPORTANTE: GitHub Pages solo sirve archivos estáticos.
+El backend debe desplegarse en: Render, Railway, Fly.io, o Glitch.
+
+Configuración CORS actual (server.ts:7):
+  app.use(cors());  // Permite todos los orígenes
+
+Para que GitHub Pages funcione con tu backend en Render/Railway:
+- Cambiar API_BASE en app.js:7 de:
+  http://localhost:3000
+  A:
+  https://tu-backend.onrender.com (o la URL de tu servicio)
+
+=== 5. RESUMEN DE MEJORAS SUGERIDAS ===
+
+El Circuit Breaker actual solo está en el FRONTEND. Para una arquitectura SOA real:
+
+1. Mover el Circuit Breaker al backend (crear middleware/clase en TypeScript)
+2. Considerar separar los servicios en diferentes archivos/microservicios
+3. Implementar retry logic con exponential backoff
+4. Usar librería como OPOSSUM si quieres robustez adicional
+
+=== DATOS TÉCNICOS ADICIONALES ===
+
+Puerto del servidor: 3000
+Rutas disponibles:
+  GET  /inventario   - Catálogo de vehículos
+  GET  /aduanas    - Estado de servicios (30% error)
+  POST /pedido     - Crear pedido de importación
+  GET  /pedidos    - Lista de pedidos
+  GET  /health     - Health check
+
+================================================================================

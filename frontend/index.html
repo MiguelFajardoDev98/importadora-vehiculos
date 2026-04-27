@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoImport Pro - Importadora de Vehículos Premium</title>
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="layout">
+    <main class="main-content" id="main-content">
+      <header class="header">
+        <div class="logo">
+          <div class="logo-icon">🚗</div>
+          <div class="logo-text">
+            <h1>AutoImport Pro</h1>
+            <span>Importadora de Vehículos Premium</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="sidebar-toggle" id="sidebar-toggle">
+            <span class="icon">📊</span>
+            <span>Observabilidad</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="hero">
+        <h2>Encuentra tu Vehículo Ideal</h2>
+        <p>Importación directa de las mejores marcas internacionales. Calidad garantizada, precios competitivos y servicio personalizado.</p>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-value" id="stat-total">0</div>
+            <div class="hero-stat-label">Vehículos Disponibles</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value">100%</div>
+            <div class="hero-stat-label">Garantía de Calidad</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value">24/7</div>
+            <div class="hero-stat-label">Soporte al Cliente</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content">
+        <h2 class="section-title">Nuestro Catálogo</h2>
+        <div class="catalog" id="catalog">
+        </div>
+      </section>
+    </main>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <span class="icon">⚙️</span>
+          <span id="sidebar-label">Panel de Control</span>
+        </div>
+        <button class="sidebar-collapse-btn" id="sidebar-collapse-btn">◀</button>
+      </div>
+
+      <div class="circuit-monitor" id="circuit-monitor">
+        <div class="circuit-title">Circuit Breaker Status</div>
+        <div class="circuit-state-display">
+          <div class="circuit-indicator CLOSED" id="circuit-indicator">CB</div>
+          <div class="circuit-info">
+            <h3 id="circuit-state-name">CLOSED</h3>
+            <span id="circuit-state-desc">Operación Normal</span>
+          </div>
+        </div>
+        <div class="circuit-stats">
+          <div class="circuit-stat">
+            <div class="circuit-stat-value attempts" id="stat-attempts">0</div>
+            <div class="circuit-stat-label">Intentos</div>
+          </div>
+          <div class="circuit-stat">
+            <div class="circuit-stat-value failures" id="stat-failures">0</div>
+            <div class="circuit-stat-label">Fallos</div>
+          </div>
+          <div class="circuit-stat">
+            <div class="circuit-stat-value successes" id="stat-successes">0</div>
+            <div class="circuit-stat-label">Éxitos</div>
+          </div>
+        </div>
+        <div class="circuit-controls">
+          <button class="btn btn-reset" onclick="app.resetCircuit()">Reset CB</button>
+          <button class="btn btn-clear" onclick="app.clearLogs()">Limpiar</button>
+        </div>
+      </div>
+
+      <div class="logs-section">
+        <div class="logs-header">
+          <div class="logs-title">
+            <span>📋</span>
+            Trazabilidad Distribuida
+          </div>
+        </div>
+        <div class="logs-container" id="logs-container"></div>
+      </div>
+
+      <div class="timeout-config">
+        <label>Timeout:</label>
+        <input type="number" id="timeout-input" value="2000" min="500" max="10000" step="100">
+        <span>ms</span>
+      </div>
+    </aside>
+
+    <div class="fallback-notification" id="fallback-notification">
+      <div class="fallback-icon">⏳</div>
+      <div class="fallback-content">
+        <h4>Alta Demanda en Aduanas</h4>
+        <p>Estamos procesando tu solicitud. Se enviará automáticamente en breve.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
