@@ -457,6 +457,9 @@ const app = {
       sidebarToggle.click();
     });
 
+    // Mobile: Detectar tamaño de pantalla y configurar sidebar
+    this.setupMobileSidebar();
+
     setInterval(() => {
       const state = circuitBreaker.getState();
       if (state === STATES.OPEN) {
@@ -464,6 +467,35 @@ const app = {
         document.getElementById('circuit-state-desc').textContent = `Reintento en ${(timeLeft / 1000).toFixed(1)}s`;
       }
     }, 100);
+  },
+
+  setupMobileSidebar() {
+    const isMobile = window.innerWidth <= 768;
+    const sidebar = document.getElementById('sidebar');
+    const mobileBtn = document.getElementById('mobile-sidebar-btn');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    if (isMobile) {
+      // Ocultar sidebar por defecto en mobile
+      sidebar.classList.add('collapsed');
+      if (mobileBtn) mobileBtn.style.display = 'flex';
+      
+      // Agregar botón para mostrar sidebar
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => {
+          sidebar.classList.remove('collapsed');
+          if (overlay) overlay.classList.add('show');
+        });
+      }
+      
+      // Agregar overlay para cerrar
+      if (overlay) {
+        overlay.addEventListener('click', () => {
+          sidebar.classList.add('collapsed');
+          overlay.classList.remove('show');
+        });
+      }
+    }
   }
 };
 
