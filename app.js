@@ -420,55 +420,79 @@ const app = {
     logger.info('Panel de logs limpiado');
   },
 
-  init() {
+init() {
     logger.info('═══════════════════════════════════════');
-    logger.info('🚀 Sistema iniciado - v1.0.0');
+    logger.info('Sistema iniciado - v1.0.0');
     logger.info('═══════════════════════════════════════');
-    logger.info('Umbral de fallos: 3 intentos');
-    logger.info('Timeout de apertura: 5 segundos');
-    logger.info('Timeout de petición: 2000ms');
-    logger.info('───────────────────────────────────────');
 
+    this.setupSidebar();
     this.cargarInventario();
 
     document.getElementById('timeout-input').addEventListener('change', (e) => {
       const timeout = parseInt(e.target.value);
       circuitBreaker.setRequestTimeout(timeout);
-      logger.info(`⏱️ Timeout de petición actualizado: ${timeout}ms`);
     });
-
-    const sidebarToggle = document.getElementById('sidebar-toggle');
-    const sidebar = document.getElementById('sidebar');
-    const mainContent = document.getElementById('main-content');
-    const sidebarLabel = document.getElementById('sidebar-label');
-
-    sidebarToggle.addEventListener('click', () => {
-      sidebar.classList.toggle('collapsed');
-      mainContent.classList.toggle('sidebar-collapsed');
-
-      if (sidebar.classList.contains('collapsed')) {
-        sidebarLabel.textContent = '';
-        sidebarToggle.querySelector('span:last-child').textContent = '';
-      } else {
-        sidebarLabel.textContent = 'Panel de Control';
-        sidebarToggle.querySelector('span:last-child').textContent = 'Observabilidad';
-      }
-    });
-
-    document.getElementById('sidebar-collapse-btn').addEventListener('click', () => {
-      sidebarToggle.click();
-    });
-
-    // Mobile: Detectar tamaño de pantalla y configurar sidebar
-    this.setupMobileSidebar();
 
     setInterval(() => {
       const state = circuitBreaker.getState();
       if (state === STATES.OPEN) {
         const timeLeft = Math.max(0, circuitBreaker.nextAttempt - Date.now());
-        document.getElementById('circuit-state-desc').textContent = `Reintento en ${(timeLeft / 1000).toFixed(1)}s`;
+        document.getElementById('circuit-state-desc').textContent = 'Reintento en ' + (timeLeft / 1000).toFixed(1) + 's';
       }
     }, 100);
+  },
+
+  setupSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+    const sidebarLabel = document.getElementById('sidebar-label');
+    const overlay = document.getElementById('sidebar-overlay');
+    
+    if (!sidebar || !sidebarToggle) return;
+    
+    // Desktop
+    const isMobile = window.innerWidth <= 768;
+    
+    if (!isMobile) {
+      // Desktop: starts collapsed (only icon visible)
+      sidebar.classList.add('collapsed');
+      document.getElementById('mobile-sidebar-btn').style.display = 'none';
+      
+      sidebarToggle.addEventListener('click', function() {
+        if (sidebar.classList.contains('collapsed')) {
+          sidebar.classList.remove('collapsed');
+          sidebar.classList.add('expanded');
+          sidebarToggle.querySelector('span:last-child').textContent = 'Ocultar';
+        } else {
+          sidebar.classList.add('collapsed');
+          sidebar.classList.remove('expanded');
+          sidebarToggle.querySelector('span:last-child').textContent = 'Estado';
+        }
+      });
+    } else {
+      // Mobile: starts hidden
+      sidebar.classList.add('collapsed');
+      sidebarToggle.style.display = 'none';
+      
+      const mobileBtn = document.getElementById('mobile-sidebar-btn');
+      if (mobileBtn) {
+        mobileBtn.style.display = 'flex';
+        
+        mobileBtn.addEventListener('click', function() {
+          sidebar.classList.remove('collapsed');
+          sidebar.classList.add('expanded');
+          if (overlay) overlay.classList.add('show');
+        });
+        
+        if (overlay) {
+          overlay.addEventListener('click', function() {
+            sidebar.classList.add('collapsed');
+            sidebar.classList.remove('expanded');
+            overlay.classList.remove('show');
+          });
+        }
+      }
+    }
   },
 
   setupMobileSidebar() {
