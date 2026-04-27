@@ -448,74 +448,70 @@ init() {
     const sidebarLabel = document.getElementById('sidebar-label');
     const overlay = document.getElementById('sidebar-overlay');
     
-    if (!sidebar || !sidebarToggle) return;
+    if (!sidebar) return;
     
-    // Desktop
     const isMobile = window.innerWidth <= 768;
     
     if (!isMobile) {
-      // Desktop: starts collapsed (only icon visible)
       sidebar.classList.add('collapsed');
       document.getElementById('mobile-sidebar-btn').style.display = 'none';
       
-      sidebarToggle.addEventListener('click', function() {
-        if (sidebar.classList.contains('collapsed')) {
-          sidebar.classList.remove('collapsed');
-          sidebar.classList.add('expanded');
-          sidebarToggle.querySelector('span:last-child').textContent = 'Ocultar';
-        } else {
+      if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+          if (sidebar.classList.contains('collapsed')) {
+            sidebar.classList.remove('collapsed');
+            sidebar.classList.add('expanded');
+            sidebarToggle.querySelector('span:last-child').textContent = 'Ocultar';
+          } else {
+            sidebar.classList.add('collapsed');
+            sidebar.classList.remove('expanded');
+            sidebarToggle.querySelector('span:last-child').textContent = 'Estado';
+          }
+        });
+      }
+      
+      var desktopToggleBtn = document.getElementById('sidebar-toggle-btn');
+      if (desktopToggleBtn) {
+        desktopToggleBtn.addEventListener('click', function() {
           sidebar.classList.add('collapsed');
           sidebar.classList.remove('expanded');
-          sidebarToggle.querySelector('span:last-child').textContent = 'Estado';
-        }
-      });
+          if (sidebarToggle) sidebarToggle.querySelector('span:last-child').textContent = 'Estado';
+        });
+      }
     } else {
-      // Mobile: starts hidden
       sidebar.classList.add('collapsed');
-      sidebarToggle.style.display = 'none';
+      
+      if (sidebarToggle) sidebarToggle.style.display = 'none';
       
       const mobileBtn = document.getElementById('mobile-sidebar-btn');
       if (mobileBtn) {
         mobileBtn.style.display = 'flex';
         
-        mobileBtn.addEventListener('click', function() {
-          sidebar.classList.remove('collapsed');
-          sidebar.classList.add('expanded');
-          if (overlay) overlay.classList.add('show');
-        });
+        var toggleMobile = function() {
+          if (sidebar.classList.contains('collapsed')) {
+            sidebar.classList.remove('collapsed');
+            sidebar.classList.add('expanded');
+            if (overlay) overlay.classList.add('show');
+            mobileBtn.textContent = '✕';
+          } else {
+            sidebar.classList.add('collapsed');
+            sidebar.classList.remove('expanded');
+            if (overlay) overlay.classList.remove('show');
+            mobileBtn.textContent = '📊';
+          }
+        };
+        
+        mobileBtn.onclick = toggleMobile;
         
         if (overlay) {
-          overlay.addEventListener('click', function() {
+          overlay.onclick = function() {
             sidebar.classList.add('collapsed');
             sidebar.classList.remove('expanded');
             overlay.classList.remove('show');
-          });
+            mobileBtn.textContent = '📊';
+          };
         }
       }
-    }
-  },
-
-  setupMobileSidebar() {
-    const isMobile = window.innerWidth <= 768;
-    const sidebar = document.getElementById('sidebar');
-    const mobileBtn = document.getElementById('mobile-sidebar-btn');
-    const overlay = document.getElementById('sidebar-overlay');
-    
-    if (isMobile && mobileBtn && sidebar) {
-      sidebar.classList.add('collapsed');
-      mobileBtn.style.display = 'flex';
-      mobileBtn.onclick = function() {
-        sidebar.classList.remove('collapsed');
-        if (overlay) overlay.classList.add('show');
-      };
-      if (overlay) {
-        overlay.onclick = function() {
-          sidebar.classList.add('collapsed');
-          overlay.classList.remove('show');
-        };
-      }
-    } else if (mobileBtn) {
-      mobileBtn.style.display = 'none';
     }
   }
 };
